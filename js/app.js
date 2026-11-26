@@ -318,19 +318,22 @@
   // ---------- 카테고리 탭 ----------
   var catTabs = document.getElementById('cat-tabs');
   var groupEls = [];          // [{cat, el}]
-  var ALL = '전체';
+  // 쇼핑을 시작하면 처음 열리는 탭. prices.js에 이 카테고리가 없으면 맨 앞 카테고리.
+  var DEFAULT_CATEGORY = '탈것';
 
   function buildCategoryTabs(order) {
     catTabs.textContent = '';
     catTabs.hidden = order.length === 0;
-    [ALL].concat(order).forEach(function (cat) {
+    order.forEach(function (cat) {
       var b = el('button', 'cat-tab', cat);
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.addEventListener('click', function () { selectCategory(cat); });
       catTabs.appendChild(b);
     });
-    selectCategory(ALL);
+    if (order.length > 0) {
+      selectCategory(order.indexOf(DEFAULT_CATEGORY) >= 0 ? DEFAULT_CATEGORY : order[0]);
+    }
   }
 
   function selectCategory(cat) {
@@ -340,7 +343,7 @@
       b.setAttribute('aria-selected', String(on));
     });
     groupEls.forEach(function (g) {
-      g.el.hidden = !(cat === ALL || g.cat === cat);
+      g.el.hidden = g.cat !== cat;
     });
   }
 
